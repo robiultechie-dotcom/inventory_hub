@@ -23,6 +23,8 @@ Rails.application.routes.draw do
   # Direct Signed Cloud Upload signature endpoint (zero image bytes touch web server)
   post "uploads/signature", to: "uploads#signature", as: :upload_signature
 
+  resources :support_tickets, only: %i[ create ]
+
   resources :users, only: %i[ show ] do
     collection do
       get :autocomplete
