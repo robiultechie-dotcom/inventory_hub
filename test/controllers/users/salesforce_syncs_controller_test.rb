@@ -4,8 +4,6 @@ require "test_helper"
 
 module Users
   class SalesforceSyncsControllerTest < ActionDispatch::IntegrationTest
-    SYNC_MUTEX = Mutex.new
-
     FakeSuccessService = Struct.new(:user, :attributes, keyword_init: true) do
       def call
         Salesforce::CrmSyncService::Result.new(
@@ -124,13 +122,11 @@ module Users
     end
 
     def with_sync_service(fake_class)
-      SYNC_MUTEX.synchronize do
-        original = Users::SalesforceSyncsController.crm_sync_service_class
-        Users::SalesforceSyncsController.crm_sync_service_class = fake_class
-        yield
-      ensure
-        Users::SalesforceSyncsController.crm_sync_service_class = original
-      end
+      original = Users::SalesforceSyncsController.crm_sync_service_class
+      Users::SalesforceSyncsController.crm_sync_service_class = fake_class
+      yield
+    ensure
+      Users::SalesforceSyncsController.crm_sync_service_class = original
     end
   end
 end

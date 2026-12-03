@@ -4,8 +4,8 @@ require "rails/test_help"
 
 module ActiveSupport
   class TestCase
-    # Run tests in parallel with specified workers
-    parallelize(workers: :number_of_processors, with: :threads)
+    # Run tests in isolated processes on Linux/CI; run single-process on Windows where fork is unsupported
+    parallelize(workers: :number_of_processors, with: :processes) unless Gem.win_platform?
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
