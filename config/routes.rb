@@ -29,6 +29,8 @@ Rails.application.routes.draw do
     collection do
       get :autocomplete
     end
+
+    resource :salesforce_sync, only: %i[ create ], controller: "users/salesforce_syncs"
   end
 
   namespace :admin do

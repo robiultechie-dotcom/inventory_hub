@@ -1,0 +1,171 @@
+<div class="modal fade" id="salesforceSyncModal" tabindex="-1" aria-labelledby="salesforceSyncModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" data-controller="salesforce-sync">
+      <div class="modal-header border-bottom px-4 py-3.5" style="background: linear-gradient(135deg, rgba(0, 161, 224, 0.10) 0%, rgba(13, 110, 253, 0.04) 100%);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center justify-content-center rounded-3 text-white shadow-sm flex-shrink-0" style="width: 44px; height: 44px; background: linear-gradient(135deg, #00A1E0 0%, #0176D3 100%);">
+            <i class="bi bi-cloud-check-fill fs-5"></i>
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold mb-0" id="salesforceSyncModalLabel" style="letter-spacing: -0.01em;">
+              <%= t('salesforce.modal_title', default: 'Sync Profile to Salesforce CRM') %>
+            </h5>
+            <p class="text-secondary small mb-0" style="font-size: 0.8rem;">
+              <%= t('salesforce.modal_subtitle', default: 'Creates an Account and linked Contact atomically via OAuth 2.0 Composite API') %>
+            </p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <%= form_with url: user_salesforce_sync_path(@user),
+                    scope: :salesforce_sync,
+                    method: :post,
+                    data: { action: "submit->salesforce-sync#submit", salesforce_sync_target: "form" } do |f| %>
+        <div class="modal-body p-4">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-3 border bg-body-tertiary mb-4">
+            <div class="d-flex align-items-center gap-2.5">
+              <div class="avatar-circle flex-shrink-0" style="width: 38px; height: 38px; font-size: 0.9rem;">
+                <%= user_initials(@user.name) %>
+              </div>
+              <div>
+                <div class="fw-semibold small"><%= @user.name %></div>
+                <div class="text-secondary font-mono" style="font-size: 0.78rem;"><%= @user.email %></div>
+              </div>
+            </div>
+            <% if @user.salesforce_synced? %>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1.5">
+                <i class="bi bi-check-circle-fill me-1"></i><%= t('salesforce.already_synced', default: 'Previously Synced') %>
+              </span>
+            <% else %>
+              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-2.5 py-1.5">
+                <i class="bi bi-link-45deg me-1"></i><%= t('salesforce.account_contact_badge', default: 'Account + Linked Contact') %>
+              </span>
+            <% end %>
+          </div>
+
+          <div class="alert alert-danger d-none align-items-center gap-2 rounded-3 py-2.5 px-3 small mb-3" role="alert" data-salesforce-sync-target="errorBox">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span data-salesforce-sync-target="errorText"></span>
+          </div>
+
+          <div class="alert alert-success d-none align-items-center gap-2 rounded-3 py-2.5 px-3 small mb-3" role="alert" data-salesforce-sync-target="successBox">
+            <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+            <span data-salesforce-sync-target="successText"></span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <%= f.label :company_name, class: "form-label small fw-semibold mb-1" do %>
+                <%= t('salesforce.company_name', default: 'Company / Account Name') %> <span class="text-danger">*</span>
+              <% end %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-building"></i></span>
+                <%= f.text_field :company_name,
+                      class: "form-control",
+                      required: true,
+                      maxlength: 120,
+                      placeholder: "e.g. Acme Corporation" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= f.label :industry, t('salesforce.industry', default: 'Industry'), class: "form-label small fw-semibold mb-1" %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-briefcase"></i></span>
+                <%= f.select :industry,
+                      options_for_select([
+                        ["Select industry...", ""],
+                        "Technology",
+                        "Finance",
+                        "Healthcare",
+                        "Retail",
+                        "Manufacturing",
+                        "Education",
+                        "Consulting",
+                        "Telecommunications",
+                        "Other"
+                      ]),
+                      {},
+                      class: "form-select" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= f.label :job_title, t('salesforce.job_title', default: 'Job Title'), class: "form-label small fw-semibold mb-1" %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-person-badge"></i></span>
+                <%= f.text_field :job_title,
+                      class: "form-control",
+                      maxlength: 80,
+                      placeholder: "e.g. Operations Manager" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= f.label :department, t('salesforce.department', default: 'Department'), class: "form-label small fw-semibold mb-1" %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-diagram-3"></i></span>
+                <%= f.text_field :department,
+                      class: "form-control",
+                      maxlength: 80,
+                      placeholder: "e.g. Engineering" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= f.label :phone, t('salesforce.phone', default: 'Phone Number'), class: "form-label small fw-semibold mb-1" %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-telephone"></i></span>
+                <%= f.telephone_field :phone,
+                      class: "form-control",
+                      maxlength: 40,
+                      placeholder: "+1 (555) 234-5678" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= f.label :website, t('salesforce.website', default: 'Company Website'), class: "form-label small fw-semibold mb-1" %>
+              <div class="input-group">
+                <span class="input-group-text bg-body-tertiary text-secondary"><i class="bi bi-globe2"></i></span>
+                <%= f.text_field :website,
+                      class: "form-control",
+                      maxlength: 160,
+                      placeholder: "https://example.com" %>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <%= f.label :notes, t('salesforce.notes', default: 'CRM Notes / Description'), class: "form-label small fw-semibold mb-1" %>
+              <%= f.text_area :notes,
+                    rows: 3,
+                    maxlength: 500,
+                    class: "form-control",
+                    placeholder: "Additional context for the sales or account management team..." %>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top bg-body-tertiary px-4 py-3 d-flex justify-content-between align-items-center">
+          <span class="text-secondary small" style="font-size: 0.76rem;">
+            <i class="bi bi-shield-lock me-1"></i><%= t('salesforce.oauth_secured', default: 'Secured via OAuth 2.0 Client Credentials') %>
+          </span>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-3 px-3" data-bs-dismiss="modal">
+              <%= t('common.cancel', default: 'Cancel') %>
+            </button>
+            <button type="submit" class="btn text-white fw-semibold rounded-3 px-4 shadow-sm" style="background: linear-gradient(135deg, #00A1E0 0%, #0176D3 100%);" data-salesforce-sync-target="submitBtn">
+              <span data-salesforce-sync-target="btnLabel">
+                <i class="bi bi-cloud-upload me-1.5"></i><%= @user.salesforce_synced? ? t('salesforce.sync_again_btn', default: 'Sync New Record') : t('salesforce.sync_btn', default: 'Sync to Salesforce') %>
+              </span>
+              <span class="d-none" data-salesforce-sync-target="btnSpinner">
+                <span class="spinner-border spinner-border-sm me-1.5" role="status" aria-hidden="true"></span>
+                <%= t('salesforce.syncing', default: 'Syncing...') %>
+              </span>
+            </button>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

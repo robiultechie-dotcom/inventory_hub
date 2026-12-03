@@ -44,6 +44,32 @@
         <span class="text-secondary small d-block" style="font-size: 0.72rem;"><%= t('workspace.stat_writable', default: 'Write Access') %></span>
         <span class="fw-bold font-mono fs-5"><%= @writable_inventories.size %></span>
       </div>
+      <% if can_manage_profile %>
+        <% if @user.salesforce_synced? %>
+          <div class="d-flex align-items-center gap-1.5">
+            <% if (account_url = @user.salesforce_record_url(@user.salesforce_account_id)) %>
+              <a href="<%= account_url %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success fw-semibold rounded-3 px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1.5" title="Open Account in Salesforce">
+                <i class="bi bi-cloud-check-fill"></i>
+                <span><%= t('salesforce.crm_synced', default: 'CRM Synced') %></span>
+                <i class="bi bi-box-arrow-up-right" style="font-size: 0.72rem;"></i>
+              </a>
+            <% else %>
+              <span class="btn btn-outline-success fw-semibold rounded-3 px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1.5 disabled">
+                <i class="bi bi-cloud-check-fill"></i>
+                <span><%= t('salesforce.crm_synced', default: 'CRM Synced') %></span>
+              </span>
+            <% end %>
+            <button type="button" class="btn btn-outline-secondary rounded-3 px-2.5 py-2" data-bs-toggle="modal" data-bs-target="#salesforceSyncModal" title="<%= t('salesforce.sync_again_btn', default: 'Sync New Record') %>">
+              <i class="bi bi-arrow-repeat"></i>
+            </button>
+          </div>
+        <% else %>
+          <button type="button" class="btn text-white fw-semibold rounded-3 px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-1.5" style="background: linear-gradient(135deg, #00A1E0 0%, #0176D3 100%);" data-bs-toggle="modal" data-bs-target="#salesforceSyncModal">
+            <i class="bi bi-cloud-arrow-up-fill"></i>
+            <span><%= t('salesforce.sync_btn', default: 'Sync to Salesforce') %></span>
+          </button>
+        <% end %>
+      <% end %>
       <% if is_own_profile %>
         <button type="button" class="btn btn-primary fw-semibold rounded-3 px-3.5 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#newInventoryModal">
           <i class="bi bi-plus-lg me-1"></i><%= t('home.new_inventory_btn') %>
@@ -163,3 +189,5 @@
         deletable: false,
         empty_subtitle: t('workspace.empty_writable_hint') %>
 </div>
+
+<%= render "users/salesforce_sync_modal" if can_manage_profile %>

@@ -46,6 +46,18 @@ class User < ApplicationRecord
     update!(uid: "confirmed:#{id}")
   end
 
+  def salesforce_synced?
+    salesforce_account_id.present? && salesforce_contact_id.present?
+  end
+
+  def salesforce_record_url(record_id)
+    base = ENV["SALESFORCE_INSTANCE_URL"].to_s.strip.chomp("/")
+    return nil if base.blank? || record_id.blank?
+    return nil unless base.match?(/\Ahttps:\/\//i) && record_id.to_s.match?(/\A[a-zA-Z0-9]{15,18}\z/)
+
+    "#{base}/#{record_id}"
+  end
+
   private
 
   def normalize_email
