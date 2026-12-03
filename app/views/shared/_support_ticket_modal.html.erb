@@ -1,0 +1,171 @@
+<%
+  active_inventory = defined?(@inventory) && @inventory.is_a?(Inventory) && @inventory.persisted? ? @inventory : nil
+%>
+
+<div class="modal fade"
+     id="supportTicketModal"
+     tabindex="-1"
+     aria-labelledby="supportTicketModalTitle"
+     aria-hidden="true"
+     data-controller="support-ticket"
+     data-support-ticket-submitting-label-value="<%= t('support_ticket.submitting') %>"
+     data-support-ticket-max-length-value="<%= SupportTicketsController::MAX_SUMMARY_LENGTH %>">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 560px;">
+    <div class="modal-content modal-modern">
+      <div class="modal-header border-bottom px-4 py-3">
+        <div class="d-flex align-items-center gap-2.5">
+          <span class="brand-logo-box">
+            <i class="bi bi-life-preserver fs-5"></i>
+          </span>
+          <div>
+            <h5 class="modal-title fw-bold mb-0 fs-6" id="supportTicketModalTitle"><%= t("support_ticket.modal_title") %></h5>
+            <p class="text-secondary small mb-0" style="font-size: 0.76rem;"><%= t("support_ticket.modal_subtitle") %></p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('common.cancel') %>"></button>
+      </div>
+
+      <% if current_user %>
+        <%= form_with scope: :support_ticket,
+              url: support_tickets_path,
+              method: :post,
+              id: "supportTicketForm",
+              data: { turbo: false, action: "submit->support-ticket#handleSubmit" } do |f| %>
+          <%= f.hidden_field :source_link, value: request.original_url, data: { support_ticket_target: "sourceLinkInput" } %>
+          <%= f.hidden_field :inventory_id, value: active_inventory&.id %>
+
+          <div class="modal-body px-4 py-3.5">
+            <div class="support-context-panel p-3 mb-3.5">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary fw-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.05em;">
+                  <i class="bi bi-cpu me-1 text-primary"></i><%= t("support_ticket.context_badge") %>
+                </span>
+              </div>
+
+              <div class="support-context-row">
+                <span class="text-secondary small text-nowrap"><%= t("support_ticket.reported_by") %></span>
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                  <span class="avatar-circle" style="width: 22px; height: 22px; font-size: 0.64rem;"><%= user_initials(current_user.name) %></span>
+                  <span class="fw-semibold small text-truncate"><%= current_user.name %></span>
+                  <span class="text-secondary font-mono d-none d-sm-inline text-truncate" style="font-size: 0.72rem;">(<%= current_user.email %>)</span>
+                </div>
+              </div>
+
+              <div class="support-context-row">
+                <span class="text-secondary small text-nowrap"><%= t("support_ticket.inventory_context") %></span>
+                <% if active_inventory %>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 text-truncate" style="max-width: 290px;">
+                    <i class="bi bi-folder2-open me-1"></i><%= active_inventory.title %>
+                  </span>
+                <% else %>
+                  <span class="text-secondary small fst-italic"><%= t("support_ticket.not_applicable") %></span>
+                <% end %>
+              </div>
+
+              <div class="support-context-row">
+                <span class="text-secondary small text-nowrap"><%= t("support_ticket.page_link") %></span>
+                <span class="font-mono text-secondary text-truncate"
+                      style="font-size: 0.73rem; max-width: 320px;"
+                      data-support-ticket-target="sourceLinkDisplay"
+                      title="<%= request.original_url %>"><%= request.original_url %></span>
+              </div>
+            </div>
+
+            <div class="mb-3.5">
+              <label class="form-label modern-label d-block"><%= t("support_ticket.priority") %></label>
+              <div class="row g-2" role="radiogroup" aria-label="<%= t('support_ticket.priority') %>">
+                <div class="col-4">
+                  <input type="radio"
+                         name="support_ticket[priority]"
+                         id="ticketPriorityHigh"
+                         value="High"
+                         class="priority-option-input"
+                         required>
+                  <label class="priority-option-card" for="ticketPriorityHigh">
+                    <span class="priority-dot priority-dot-high"></span>
+                    <span><%= t("support_ticket.priority_high") %></span>
+                  </label>
+                </div>
+
+                <div class="col-4">
+                  <input type="radio"
+                         name="support_ticket[priority]"
+                         id="ticketPriorityAverage"
+                         value="Average"
+                         class="priority-option-input"
+                         checked
+                         required>
+                  <label class="priority-option-card" for="ticketPriorityAverage">
+                    <span class="priority-dot priority-dot-average"></span>
+                    <span><%= t("support_ticket.priority_average") %></span>
+                  </label>
+                </div>
+
+                <div class="col-4">
+                  <input type="radio"
+                         name="support_ticket[priority]"
+                         id="ticketPriorityLow"
+                         value="Low"
+                         class="priority-option-input"
+                         required>
+                  <label class="priority-option-card" for="ticketPriorityLow">
+                    <span class="priority-dot priority-dot-low"></span>
+                    <span><%= t("support_ticket.priority_low") %></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-1">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <%= f.label :summary, t("support_ticket.summary"), class: "form-label modern-label mb-0" %>
+                <span class="font-mono text-secondary"
+                      style="font-size: 0.72rem;"
+                      data-support-ticket-target="charCounter">0 / <%= SupportTicketsController::MAX_SUMMARY_LENGTH %></span>
+              </div>
+              <%= f.text_area :summary,
+                    rows: 4,
+                    maxlength: SupportTicketsController::MAX_SUMMARY_LENGTH,
+                    required: true,
+                    class: "form-control modern-input",
+                    placeholder: t("support_ticket.summary_placeholder"),
+                    data: {
+                      support_ticket_target: "summaryInput",
+                      action: "input->support-ticket#updateCounter"
+                    } %>
+              <div class="form-text small text-secondary mt-1.5">
+                <i class="bi bi-lightning-charge text-primary me-1"></i><%= t("support_ticket.summary_hint") %>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-top px-4 py-3 bg-body-tertiary">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-1.5" data-bs-dismiss="modal">
+              <%= t("common.cancel") %>
+            </button>
+            <button type="submit"
+                    class="btn btn-primary btn-sm fw-semibold rounded-3 px-4 py-1.5 shadow-sm"
+                    data-support-ticket-target="submitBtn">
+              <i class="bi bi-send-fill me-1.5"></i><%= t("support_ticket.submit") %>
+            </button>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="modal-body px-4 py-4 text-center">
+          <div class="empty-state-icon mx-auto mb-3">
+            <i class="bi bi-person-lock"></i>
+          </div>
+          <p class="text-body fw-semibold mb-1"><%= t("support_ticket.sign_in_required") %></p>
+          <p class="text-secondary small mb-4"><%= t("support_ticket.modal_subtitle") %></p>
+          <button type="button"
+                  class="btn btn-primary btn-sm fw-semibold rounded-pill px-4 py-2 shadow-sm"
+                  data-bs-dismiss="modal"
+                  data-bs-toggle="modal"
+                  data-bs-target="#authModal">
+            <i class="bi bi-person-check-fill me-1.5"></i><%= t("nav.sign_in") %>
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -384,6 +384,16 @@
           <button type="button" class="btn btn-link btn-sm p-0 link-secondary link-underline-opacity-0 link-underline-opacity-100-hover" style="font-size: 0.8125rem;" data-bs-toggle="modal" data-bs-target="#termsModal">
             <%= t("footer.terms") %>
           </button>
+          <span class="text-secondary opacity-25 d-none d-sm-inline" aria-hidden="true">|</span>
+          <button type="button"
+                  id="createSupportTicketBtn"
+                  class="btn btn-sm support-footer-trigger rounded-pill d-inline-flex align-items-center gap-1.5 px-2.5 py-1 fw-medium"
+                  data-bs-toggle="modal"
+                  data-bs-target="#supportTicketModal"
+                  title="<%= t('footer.help') %>">
+            <i class="bi bi-life-preserver text-primary"></i>
+            <span><%= t("footer.create_support_ticket") %></span>
+          </button>
         </nav>
 
         <div class="d-inline-flex align-items-center gap-2 px-2.5 py-1 rounded-pill border bg-body-tertiary" style="font-size: 0.75rem;">
@@ -392,6 +402,8 @@
         </div>
       </div>
     </footer>
+
+    <%= render "shared/support_ticket_modal" %>
 
     <div class="modal fade" id="securityModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
