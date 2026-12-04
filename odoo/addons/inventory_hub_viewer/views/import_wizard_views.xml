@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_inventoryhub_import_wizard_form" model="ir.ui.view">
+        <field name="name">inventoryhub.import.wizard.form</field>
+        <field name="model">inventoryhub.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Inventory from InventoryHub" class="o_invhub_wizard">
+                <div class="o_invhub_wizard_banner mb-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="o_invhub_wizard_icon">
+                            <i class="fa fa-plug" title="API Connection"/>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6 mb-1">Connect Scoped Read-Only Registry</div>
+                            <div class="text-muted small">
+                                Paste the Bearer token generated inside your InventoryHub
+                                <strong>API &amp; Odoo</strong> tab. Re-importing an existing inventory
+                                safely updates its analytics without creating duplicates.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <group>
+                    <field name="endpoint_url"
+                           placeholder="https://inventory-hub-pj8h.onrender.com/api/v1/inventory_summary"/>
+                    <field name="api_token"
+                           password="True"
+                           placeholder="invhub_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"/>
+                </group>
+
+                <div class="o_invhub_security_strip mt-2">
+                    <span><i class="fa fa-lock me-1"/>Header-Only Bearer Auth</span>
+                    <span><i class="fa fa-eye me-1"/>Read-Only Scope</span>
+                    <span><i class="fa fa-refresh me-1"/>Idempotent Upsert</span>
+                </div>
+
+                <footer>
+                    <button name="action_import_inventory"
+                            type="object"
+                            string="Import &amp; Sync Inventory"
+                            class="btn-primary"
+                            icon="fa-cloud-download"/>
+                    <button name="action_test_connection"
+                            type="object"
+                            string="Test Connection"
+                            class="btn-secondary"
+                            icon="fa-check-circle"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inventoryhub_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Inventory</field>
+        <field name="res_model">inventoryhub.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

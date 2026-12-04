@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_inventoryhub_root"
+              name="InventoryHub"
+              sequence="45"
+              web_icon="inventory_hub_viewer,static/description/icon.png"/>
+
+    <menuitem id="menu_inventoryhub_registries"
+              name="Registries"
+              parent="menu_inventoryhub_root"
+              action="action_inventoryhub_inventory"
+              sequence="10"/>
+
+    <menuitem id="menu_inventoryhub_fields"
+              name="Field Analytics"
+              parent="menu_inventoryhub_root"
+              action="action_inventoryhub_field"
+              sequence="20"/>
+
+    <menuitem id="menu_inventoryhub_top_values"
+              name="Top Values"
+              parent="menu_inventoryhub_root"
+              action="action_inventoryhub_top_value"
+              sequence="30"/>
+
+    <menuitem id="menu_inventoryhub_import"
+              name="Import Inventory"
+              parent="menu_inventoryhub_root"
+              action="action_inventoryhub_import_wizard"
+              sequence="40"/>
+</odoo>
