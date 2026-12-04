@@ -22,7 +22,7 @@ class InventoriesController < ApplicationController
 
   def show
     @active_tab           = params[:tab].presence || "items"
-    @active_tab           = "items" if %w[ settings custom_id fields access stats export ].include?(@active_tab) && !@inventory.manageable_by?(current_user)
+    @active_tab           = "items" if %w[ settings custom_id fields access stats export integrations ].include?(@active_tab) && !@inventory.manageable_by?(current_user)
     @custom_fields        = @inventory.ordered_custom_fields
     @dynamic_table_fields = @inventory.dynamic_table_fields
     @id_generator         = CustomIdGenerator.new(@inventory)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_195857) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_221823) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -139,7 +139,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_195857) do
     t.integer "custom_bool3_position", default: 3, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "api_token"
+    t.datetime "api_token_generated_at"
     t.index "to_tsvector('simple'::regconfig, (((COALESCE(title, ''::character varying))::text || ' '::text) || COALESCE(description, ''::text)))", name: "index_inventories_on_fts_vector", using: :gin
+    t.index ["api_token"], name: "index_inventories_on_api_token", unique: true
     t.index ["category_id"], name: "index_inventories_on_category_id"
     t.index ["created_at"], name: "index_inventories_on_created_at"
     t.index ["creator_id"], name: "index_inventories_on_creator_id"

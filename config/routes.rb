@@ -66,5 +66,12 @@ Rails.application.routes.draw do
     end
 
     resources :comments, only: %i[ index create ]
+    resource  :api_token, only: %i[ create destroy ], controller: "inventories/api_tokens"
+  end
+
+  namespace :api do
+    namespace :v1 do
+      resource :inventory_summary, only: %i[ show ]
+    end
   end
 end

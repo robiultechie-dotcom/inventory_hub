@@ -5,6 +5,8 @@ require "set"
 class Inventory < ApplicationRecord
   self.locking_column = :lock_version
 
+  API_TOKEN_PREFIX = "invhub_"
+
   FIELD_TYPES = {
     "string" => { label: "Single-Line Text", prefix: "custom_string", count: 3 },
     "text"   => { label: "Multi-Line Text",  prefix: "custom_text",   count: 3 },
@@ -25,6 +27,7 @@ class Inventory < ApplicationRecord
   has_many :tags, through: :inventory_tags
 
   validates :title, presence: true, length: { maximum: 160 }
+  validates :api_token, uniqueness: true, allow_nil: true
   validates :image_url,
             allow_blank: true,
             length: { maximum: 500 },
@@ -77,6 +80,17 @@ class Inventory < ApplicationRecord
     end
   }
 
+  def self.find_by_api_token(raw_token)
+    token = raw_token.to_s.strip
+    return nil if token.blank?
+
+    record = find_by(api_token: token)
+    return nil if record.nil? || record.api_token.blank?
+    return nil unless ActiveSupport::SecurityUtils.secure_compare(record.api_token, token)
+
+    record
+  end
+
   def manageable_by?(user)
     return false unless user
 
@@ -88,6 +102,20 @@ class Inventory < ApplicationRecord
     return true if manageable_by?(user) || is_public?
 
     inventory_accesses.exists?(user_id: user.id)
+  end
+
+  def api_token_active?
+    api_token.present?
+  end
+
+  def regenerate_api_token!
+    token = generate_unique_api_token
+    update!(api_token: token, api_token_generated_at: Time.current)
+    token
+  end
+
+  def revoke_api_token!
+    update!(api_token: nil, api_token_generated_at: nil)
   end
 
   def tag_list
@@ -420,5 +448,12 @@ class Inventory < ApplicationRecord
       { "type" => "fixed",    "value" => "ITEM-", "format" => "" },
       { "type" => "sequence", "value" => "",      "format" => "D4" }
     ]
+  end
+
+  def generate_unique_api_token
+    loop do
+      candidate = "#{API_TOKEN_PREFIX}#{SecureRandom.urlsafe_base64(32)}"
+      break candidate unless self.class.exists?(api_token: candidate)
+    end
   end
 end
