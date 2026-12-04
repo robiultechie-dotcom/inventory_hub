@@ -1,0 +1,228 @@
+<%
+  endpoint_url = api_v1_inventory_summary_url
+  has_token    = @inventory.api_token_active?
+%>
+
+<div data-controller="api-token"
+     data-api-token-create-url-value="<%= inventory_api_token_path(@inventory) %>"
+     data-api-token-destroy-url-value="<%= inventory_api_token_path(@inventory) %>"
+     data-api-token-endpoint-url-value="<%= endpoint_url %>"
+     data-api-token-token-value="<%= @inventory.api_token.to_s %>"
+     data-api-token-generated-at-value="<%= @inventory.api_token_generated_at&.iso8601.to_s %>">
+
+  <div class="row g-4">
+    <%# Left Column: Token Management & Live API Inspector %>
+    <div class="col-lg-7">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div class="d-flex align-items-start gap-3">
+              <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width: 44px; height: 44px;">
+                <i class="bi bi-plug-fill fs-5"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-1">External API &amp; Odoo ERP Access</h5>
+                <p class="text-secondary small mb-0">
+                  Issue a scoped read-only Bearer token to stream aggregated analytics from this inventory into Odoo ERP.
+                </p>
+              </div>
+            </div>
+
+            <span data-api-token-target="statusBadge"
+                  class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border px-3 py-2 d-inline-flex align-items-center gap-2">
+              <span class="rounded-circle bg-secondary d-inline-block" style="width: 7px; height: 7px;"></span>
+              <%= has_token ? "Active" : "Inactive" %>
+            </span>
+          </div>
+
+          <div data-api-token-target="feedbackBanner" class="d-none" role="status">
+            <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+            <span data-api-token-target="feedbackText"></span>
+          </div>
+
+          <%# Inactive Empty State %>
+          <div data-api-token-target="inactiveState" class="<%= 'd-none' if has_token %>">
+            <div class="rounded-4 border bg-body-tertiary p-4 text-center">
+              <div class="rounded-circle bg-body border d-inline-flex align-items-center justify-content-center mb-3 shadow-sm"
+                   style="width: 52px; height: 52px;">
+                <i class="bi bi-key-fill text-primary fs-5"></i>
+              </div>
+              <h6 class="fw-semibold mb-1">No API Token Configured</h6>
+              <p class="text-secondary small mx-auto mb-3" style="max-width: 430px;">
+                This inventory is private to external ERP consumers by default. Generate a unique 256-bit read-only token to enable Odoo imports.
+              </p>
+              <button type="button"
+                      data-action="click->api-token#generate"
+                      class="btn btn-primary btn-sm fw-semibold px-4 py-2 rounded-3 shadow-sm">
+                <i class="bi bi-shield-lock-fill me-1"></i>Generate API Token
+              </button>
+            </div>
+          </div>
+
+          <%# Active Token Panel %>
+          <div data-api-token-target="activeState" class="<%= 'd-none' unless has_token %>">
+            <div class="rounded-4 border bg-body-tertiary p-3 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <span class="text-uppercase fw-semibold text-secondary" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                  Inventory Bearer Token
+                </span>
+                <span class="text-secondary small">
+                  <i class="bi bi-clock-history me-1"></i>Issued:
+                  <span data-api-token-target="generatedAtLabel" class="fw-medium"></span>
+                </span>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="flex-grow-1 rounded-3 bg-body border px-3 py-2 font-mono small text-break user-select-all"
+                     data-api-token-target="tokenDisplay"></div>
+
+                <div class="d-flex gap-2">
+                  <button type="button"
+                          data-api-token-target="toggleMaskBtn"
+                          data-action="click->api-token#toggleMask"
+                          class="btn btn-sm btn-outline-secondary rounded-3 px-2 py-2"
+                          title="Reveal token">
+                    <i data-api-token-target="toggleMaskIcon" class="bi bi-eye"></i>
+                  </button>
+                  <button type="button"
+                          data-action="click->api-token#copyToken"
+                          class="btn btn-sm btn-primary fw-semibold rounded-3 px-3 py-2">
+                    <i class="bi bi-clipboard me-1"></i>Copy Token
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <%# Inline Confirmation Bar for Rotate / Revoke %>
+            <div data-api-token-target="confirmPanel"
+                 class="d-none rounded-4 border border-warning-subtle bg-warning-subtle p-3 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                  <div data-api-token-target="confirmTitle" class="fw-semibold text-warning-emphasis small"></div>
+                  <div data-api-token-target="confirmMessage" class="text-warning-emphasis small opacity-75"></div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button"
+                          data-action="click->api-token#cancelConfirm"
+                          class="btn btn-sm btn-outline-secondary bg-body rounded-3 fw-semibold">
+                    Cancel
+                  </button>
+                  <button type="button"
+                          data-api-token-target="confirmActionBtn"
+                          data-action="click->api-token#executeConfirm"
+                          class="btn btn-sm btn-warning rounded-3 fw-semibold">
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <%# Action Toolbar %>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button"
+                        data-action="click->api-token#requestRotate"
+                        class="btn btn-sm btn-outline-secondary rounded-3 fw-semibold">
+                  <i class="bi bi-arrow-repeat me-1"></i>Rotate Token
+                </button>
+                <button type="button"
+                        data-action="click->api-token#requestRevoke"
+                        class="btn btn-sm btn-outline-danger rounded-3 fw-semibold">
+                  <i class="bi bi-slash-circle me-1"></i>Revoke Access
+                </button>
+              </div>
+
+              <button type="button"
+                      data-api-token-target="testBtn"
+                      data-action="click->api-token#testEndpoint"
+                      class="btn btn-sm btn-outline-primary rounded-3 fw-semibold">
+                <i class="bi bi-play-fill me-1"></i>Test Live Endpoint
+              </button>
+            </div>
+
+            <%# Live API Response Inspector %>
+            <div data-api-token-target="playgroundPanel" class="d-none mt-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-secondary">
+                  <i class="bi bi-terminal me-1"></i>Live JSON Payload Preview
+                </span>
+                <div class="d-flex align-items-center gap-2">
+                  <span data-api-token-target="playgroundLatency" class="font-mono small text-secondary"></span>
+                  <span data-api-token-target="playgroundStatus" class="badge rounded-pill"></span>
+                </div>
+              </div>
+              <pre data-api-token-target="playgroundOutput"
+                   class="rounded-4 p-3 mb-0 font-mono small overflow-auto border"
+                   style="max-height: 320px; background-color: #0f172a; color: #e2e8f0;"></pre>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex flex-wrap gap-3 text-secondary small">
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>Read-only scope</span>
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>Inventory-isolated</span>
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>Header-only Bearer auth</span>
+            <span><i class="bi bi-check-circle-fill text-success me-1"></i>No-store cache policy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# Right Column: Odoo Connection Specification & cURL Snippet %>
+    <div class="col-lg-5">
+      <div class="card border shadow-sm rounded-4 h-100">
+        <div class="card-body p-4 d-flex flex-column">
+          <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-boxes text-primary"></i>
+            Odoo ERP Connection Details
+          </h6>
+
+          <div class="mb-3">
+            <label class="form-label text-uppercase fw-semibold text-secondary mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+              Aggregated Summary Endpoint
+            </label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text fw-bold font-mono bg-success-subtle text-success-emphasis border-end-0">GET</span>
+              <input type="text"
+                     class="form-control font-mono bg-body-tertiary"
+                     value="<%= endpoint_url %>"
+                     readonly>
+              <button type="button"
+                      data-action="click->api-token#copyEndpoint"
+                      class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-clipboard me-1"></i>Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-4 bg-body-tertiary border p-3 mb-3">
+            <div class="fw-semibold small mb-2">How to import in Odoo</div>
+            <ol class="small text-secondary ps-3 mb-0 d-grid gap-1">
+              <li>Generate and copy the unique <strong>API Token</strong> on the left.</li>
+              <li>Open the <strong>InventoryHub Viewer</strong> app in Odoo and click <strong>Import Inventory</strong>.</li>
+              <li>Enter this endpoint URL and your token to fetch live field averages, ranges, and top values.</li>
+            </ol>
+          </div>
+
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-uppercase fw-semibold text-secondary" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                Quick Verification (cURL)
+              </span>
+              <button type="button"
+                      data-action="click->api-token#copyCurl"
+                      class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold">
+                <i class="bi bi-clipboard me-1"></i>Copy cURL
+              </button>
+            </div>
+            <pre data-api-token-target="curlPreview"
+                 class="rounded-4 p-3 mb-0 font-mono small overflow-auto border"
+                 style="background-color: #0f172a; color: #cbd5e1; white-space: pre-wrap; word-break: break-all;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

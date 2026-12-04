@@ -5,14 +5,15 @@
   id_link_decoration = primary_link_field.nil? ? "text-decoration-underline" : "text-decoration-none"
 
   tabs = [
-    [ "items",      "bi-table",                    t('inventory.tabs.items'),      @inventory.items_count, nil,              true ],
-    [ "discussion", "bi-chat-dots",                t('inventory.tabs.discussion'), @comments.size,         "chatTabCount",   true ],
-    [ "settings",   "bi-sliders",                  t('inventory.tabs.settings'),   nil,                    nil,              can_manage ],
-    [ "custom_id",  "bi-upc-scan",                 t('inventory.tabs.custom_id'),  nil,                    nil,              can_manage ],
-    [ "fields",     "bi-input-cursor-text",        t('inventory.tabs.fields'),     @custom_fields.size,    "fieldsTabCount", can_manage ],
-    [ "access",     "bi-shield-check",             t('inventory.tabs.access'),     nil,                    nil,              can_manage ],
-    [ "stats",      "bi-bar-chart-line",           t('inventory.tabs.stats'),      nil,                    nil,              can_manage ],
-    [ "export",     "bi-file-earmark-spreadsheet", t('inventory.tabs.export'),     nil,                    nil,              can_manage ]
+    [ "items",        "bi-table",                    t('inventory.tabs.items'),                               @inventory.items_count, nil,              true ],
+    [ "discussion",   "bi-chat-dots",                t('inventory.tabs.discussion'),                          @comments.size,         "chatTabCount",   true ],
+    [ "settings",     "bi-sliders",                  t('inventory.tabs.settings'),                            nil,                    nil,              can_manage ],
+    [ "custom_id",    "bi-upc-scan",                 t('inventory.tabs.custom_id'),                           nil,                    nil,              can_manage ],
+    [ "fields",       "bi-input-cursor-text",        t('inventory.tabs.fields'),                              @custom_fields.size,    "fieldsTabCount", can_manage ],
+    [ "access",       "bi-shield-check",             t('inventory.tabs.access'),                              nil,                    nil,              can_manage ],
+    [ "stats",        "bi-bar-chart-line",           t('inventory.tabs.stats'),                               nil,                    nil,              can_manage ],
+    [ "export",       "bi-file-earmark-spreadsheet", t('inventory.tabs.export'),                              nil,                    nil,              can_manage ],
+    [ "integrations", "bi-plug",                     t('inventory.tabs.integrations', default: 'API & Odoo'), nil,                    nil,              can_manage ]
   ]
 %>
 
@@ -969,5 +970,8 @@
         </div>
       </div>
     </div>
+
+  <% elsif @active_tab == "integrations" && can_manage %>
+    <%= render "integrations_tab" %>
   <% end %>
 </div>
