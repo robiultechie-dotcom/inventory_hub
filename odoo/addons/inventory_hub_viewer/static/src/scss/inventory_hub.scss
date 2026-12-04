@@ -1,0 +1,335 @@
+// =============================================================================
+// InventoryHub Viewer — Modern Enterprise Analytics Theme (Odoo 18)
+// =============================================================================
+
+$invhub-primary: #2563eb;
+$invhub-primary-soft: rgba(37, 99, 235, 0.1);
+$invhub-indigo: #4f46e5;
+$invhub-success: #059669;
+$invhub-success-soft: rgba(5, 150, 105, 0.12);
+$invhub-danger: #dc2626;
+$invhub-danger-soft: rgba(220, 38, 38, 0.12);
+$invhub-slate: #0f172a;
+$invhub-muted: #64748b;
+$invhub-border: rgba(15, 23, 42, 0.09);
+$invhub-surface: #f8fafc;
+
+// Pills & Badges
+.o_invhub_pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    &.o_invhub_pill_primary {
+        background-color: $invhub-primary-soft;
+        color: $invhub-primary;
+    }
+
+    &.o_invhub_pill_success {
+        background-color: $invhub-success-soft;
+        color: $invhub-success;
+    }
+
+    &.o_invhub_pill_muted {
+        background-color: rgba(100, 116, 139, 0.12);
+        color: #475569;
+    }
+
+    &.o_invhub_pill_readonly {
+        background-color: rgba(79, 70, 229, 0.1);
+        color: $invhub-indigo;
+    }
+}
+
+// Live Status Indicator Dot
+.o_invhub_status_dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    &.is-synced {
+        background-color: $invhub-success-soft;
+        color: $invhub-success;
+
+        &::before {
+            background-color: $invhub-success;
+        }
+    }
+
+    &.is-error {
+        background-color: $invhub-danger-soft;
+        color: $invhub-danger;
+
+        &::before {
+            background-color: $invhub-danger;
+        }
+    }
+}
+
+// Kanban Dashboard Cards
+.o_invhub_kanban {
+    .o_kanban_record {
+        border-radius: 14px !important;
+        border: 1px solid $invhub-border !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        padding: 1.15rem !important;
+
+        &:hover {
+            transform: translateY(-2px);
+            border-color: rgba(37, 99, 235, 0.32) !important;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        }
+    }
+
+    .o_invhub_card_title {
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: $invhub-slate;
+        line-height: 1.35;
+    }
+
+    .o_invhub_card_desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.4em;
+    }
+
+    .o_invhub_mini_stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .o_invhub_mini_stat {
+        background-color: $invhub-surface;
+        border: 1px solid $invhub-border;
+        border-radius: 10px;
+        padding: 0.55rem 0.5rem;
+        text-align: center;
+    }
+
+    .o_invhub_mini_num {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: $invhub-slate;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    .o_invhub_mini_lbl {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: $invhub-muted;
+        margin-top: 0.15rem;
+    }
+
+    .o_invhub_sync_btn {
+        border: 1px solid $invhub-border;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.76rem;
+        color: $invhub-primary;
+
+        &:hover {
+            background-color: $invhub-primary-soft;
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+    }
+}
+
+// Form View Hero, Formatted Markdown & KPI Grid
+.o_invhub_sheet {
+    .o_invhub_hero {
+        background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+        border: 1px solid rgba(37, 99, 235, 0.15);
+        border-radius: 14px;
+        padding: 1.35rem 1.5rem;
+        box-shadow: 0 2px 10px rgba(37, 99, 235, 0.04);
+    }
+
+    .o_invhub_title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: $invhub-slate;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+    }
+
+    .o_invhub_desc {
+        font-size: 0.93rem;
+        line-height: 1.55;
+        max-width: 78ch;
+        color: #475569;
+
+        p {
+            margin-bottom: 0.35rem;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        ul {
+            margin: 0.25rem 0 0.35rem 0;
+            padding-left: 1.2rem;
+
+            li {
+                margin-bottom: 0.18rem;
+            }
+        }
+
+        strong {
+            color: $invhub-slate;
+            font-weight: 600;
+        }
+
+        code {
+            background-color: rgba(15, 23, 42, 0.06);
+            padding: 0.1rem 0.35rem;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: $invhub-indigo;
+        }
+    }
+
+    .o_invhub_meta_bar {
+        border-color: rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .o_invhub_kpi_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 0.85rem;
+    }
+
+    .o_invhub_kpi_card {
+        background-color: #ffffff;
+        border: 1px solid $invhub-border;
+        border-radius: 12px;
+        padding: 0.95rem 1.1rem;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+
+        &.o_invhub_kpi_wide {
+            grid-column: span 2;
+        }
+    }
+
+    .o_invhub_kpi_label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: $invhub-muted;
+    }
+
+    .o_invhub_kpi_value {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: $invhub-slate;
+        font-variant-numeric: tabular-nums;
+        margin-top: 0.25rem;
+    }
+
+    .o_invhub_kpi_subvalue {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: $invhub-slate;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_invhub_section_label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: $invhub-muted;
+    }
+
+    // Crisp Embedded Analytics Tables
+    .o_invhub_table_wrap {
+        .o_list_table {
+            td, th {
+                vertical-align: middle;
+            }
+
+            td[name="name"] {
+                min-width: 145px;
+                white-space: nowrap;
+            }
+
+            td[name="field_type"] {
+                min-width: 98px;
+                white-space: nowrap;
+
+                .badge {
+                    font-weight: 600;
+                    padding: 0.3rem 0.65rem;
+                }
+            }
+
+            td[name="metric_highlight"] {
+                color: #334155;
+                font-variant-numeric: tabular-nums;
+            }
+        }
+    }
+}
+
+// Import Wizard Modal
+.o_invhub_wizard {
+    .o_invhub_wizard_banner {
+        background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+    }
+
+    .o_invhub_wizard_icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, $invhub-primary 0%, $invhub-indigo 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .o_invhub_security_strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 0.65rem 0.9rem;
+        background-color: $invhub-surface;
+        border: 1px solid $invhub-border;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: $invhub-success;
+    }
+}

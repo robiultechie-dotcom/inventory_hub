@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Custom Field Analytics: List View -->
+    <record id="view_inventoryhub_field_list" model="ir.ui.view">
+        <field name="name">inventoryhub.field.list</field>
+        <field name="model">inventoryhub.field</field>
+        <field name="arch" type="xml">
+            <list string="Field Analytics" create="0" edit="0" delete="0" sample="1">
+                <field name="inventory_id"/>
+                <field name="position" string="#"/>
+                <field name="name" class="fw-semibold"/>
+                <field name="field_type" widget="badge"
+                       decoration-primary="field_type == 'int'"
+                       decoration-info="field_type in ('string', 'select', 'link')"
+                       decoration-warning="field_type == 'text'"
+                       decoration-success="field_type == 'bool'"/>
+                <field name="populated_count" string="Populated"/>
+                <field name="fill_rate_percent" widget="progressbar" string="Fill Rate"/>
+                <field name="metric_highlight"/>
+                <field name="numeric_average" optional="hide"/>
+                <field name="numeric_min" optional="hide"/>
+                <field name="numeric_max" optional="hide"/>
+                <field name="distinct_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Custom Field Analytics: Form Drilldown -->
+    <record id="view_inventoryhub_field_form" model="ir.ui.view">
+        <field name="name">inventoryhub.field.form</field>
+        <field name="model">inventoryhub.field</field>
+        <field name="arch" type="xml">
+            <form string="Field Analytics Detail" create="0" edit="0" delete="0">
+                <sheet class="o_invhub_sheet">
+                    <div class="o_invhub_hero mb-4">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="o_invhub_pill o_invhub_pill_primary">
+                                <field name="field_type_label" readonly="1" nolabel="1"/>
+                            </span>
+                            <span class="o_invhub_pill o_invhub_pill_muted">
+                                Order #<field name="position" readonly="1" nolabel="1"/>
+                            </span>
+                            <span class="o_invhub_pill o_invhub_pill_success" invisible="not show_in_table">
+                                Visible in Table
+                            </span>
+                        </div>
+                        <h1 class="o_invhub_title mb-1">
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <div class="text-muted">
+                            Registry: <field name="inventory_id" readonly="1" class="fw-semibold"/>
+                        </div>
+                        <div class="text-muted small mt-2" invisible="not description">
+                            <field name="description" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <div class="o_invhub_kpi_grid mb-4">
+                        <div class="o_invhub_kpi_card">
+                            <div class="o_invhub_kpi_label">Populated Items</div>
+                            <div class="o_invhub_kpi_value">
+                                <field name="populated_count" readonly="1"/>
+                            </div>
+                        </div>
+                        <div class="o_invhub_kpi_card">
+                            <div class="o_invhub_kpi_label">Data Fill Rate</div>
+                            <div class="mt-2">
+                                <field name="fill_rate_percent" widget="progressbar" readonly="1"/>
+                            </div>
+                        </div>
+                        <div class="o_invhub_kpi_card o_invhub_kpi_wide">
+                            <div class="o_invhub_kpi_label">Executive Insight</div>
+                            <div class="o_invhub_kpi_subvalue mt-1">
+                                <field name="metric_highlight" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Numeric Breakdown -->
+                    <group string="Numeric Distribution" invisible="field_type != 'int'">
+                        <group>
+                            <field name="numeric_sum" readonly="1"/>
+                            <field name="numeric_average" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="numeric_min" readonly="1"/>
+                            <field name="numeric_max" readonly="1"/>
+                            <field name="numeric_range" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Categorical Breakdown -->
+                    <group string="Categorical Coverage"
+                           invisible="field_type not in ('string', 'select', 'link')">
+                        <field name="distinct_count" readonly="1"/>
+                    </group>
+                    <field name="top_value_ids"
+                           readonly="1"
+                           invisible="field_type not in ('string', 'select', 'link')">
+                        <list create="0" edit="0" delete="0">
+                            <field name="rank" string="#"/>
+                            <field name="value_label" class="fw-semibold"/>
+                            <field name="occurrence_count" string="Items"/>
+                            <field name="percentage" widget="progressbar" string="Share"/>
+                        </list>
+                    </field>
+
+                    <!-- Text Breakdown -->
+                    <group string="Text Metrics" invisible="field_type != 'text'">
+                        <field name="text_average_length" readonly="1"/>
+                    </group>
+
+                    <!-- Boolean Breakdown -->
+                    <group string="Boolean Distribution" invisible="field_type != 'bool'">
+                        <group>
+                            <field name="boolean_true_count" readonly="1"/>
+                            <field name="boolean_false_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="boolean_true_percentage" widget="progressbar" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Custom Field Analytics: Graph View -->
+    <record id="view_inventoryhub_field_graph" model="ir.ui.view">
+        <field name="name">inventoryhub.field.graph</field>
+        <field name="model">inventoryhub.field</field>
+        <field name="arch" type="xml">
+            <graph string="Field Completeness &amp; Metrics" type="bar" sample="1">
+                <field name="name" type="row"/>
+                <field name="fill_rate_percent" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Custom Field Analytics: Pivot View -->
+    <record id="view_inventoryhub_field_pivot" model="ir.ui.view">
+        <field name="name">inventoryhub.field.pivot</field>
+        <field name="model">inventoryhub.field</field>
+        <field name="arch" type="xml">
+            <pivot string="Field Analytics Matrix" sample="1">
+                <field name="inventory_id" type="row"/>
+                <field name="field_type" type="col"/>
+                <field name="populated_count" type="measure"/>
+                <field name="fill_rate_percent" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Custom Field Analytics: Search View -->
+    <record id="view_inventoryhub_field_search" model="ir.ui.view">
+        <field name="name">inventoryhub.field.search</field>
+        <field name="model">inventoryhub.field</field>
+        <field name="arch" type="xml">
+            <search string="Search Custom Fields">
+                <field name="name"/>
+                <field name="inventory_id"/>
+                <field name="metric_highlight"/>
+                <filter string="Numeric" name="type_numeric" domain="[('field_type', '=', 'int')]"/>
+                <filter string="Categorical" name="type_cat"
+                        domain="[('field_type', 'in', ['string', 'select', 'link'])]"/>
+                <filter string="Text" name="type_text" domain="[('field_type', '=', 'text')]"/>
+                <filter string="Boolean" name="type_bool" domain="[('field_type', '=', 'bool')]"/>
+                <separator/>
+                <filter string="Populated Only" name="populated" domain="[('populated_count', '&gt;', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Registry" name="group_inventory" context="{'group_by': 'inventory_id'}"/>
+                    <filter string="Field Type" name="group_type" context="{'group_by': 'field_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Top Values: List, Graph & Pivot Views -->
+    <record id="view_inventoryhub_top_value_list" model="ir.ui.view">
+        <field name="name">inventoryhub.top.value.list</field>
+        <field name="model">inventoryhub.top.value</field>
+        <field name="arch" type="xml">
+            <list string="Top Categorical Values" create="0" edit="0" delete="0" sample="1">
+                <field name="inventory_id"/>
+                <field name="field_id"/>
+                <field name="rank" string="#"/>
+                <field name="value_label" class="fw-semibold"/>
+                <field name="occurrence_count" string="Items"/>
+                <field name="percentage" widget="progressbar" string="Share"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_inventoryhub_top_value_graph" model="ir.ui.view">
+        <field name="name">inventoryhub.top.value.graph</field>
+        <field name="model">inventoryhub.top.value</field>
+        <field name="arch" type="xml">
+            <graph string="Top Values Distribution" type="bar" sample="1">
+                <field name="value_label" type="row"/>
+                <field name="occurrence_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_inventoryhub_top_value_pivot" model="ir.ui.view">
+        <field name="name">inventoryhub.top.value.pivot</field>
+        <field name="model">inventoryhub.top.value</field>
+        <field name="arch" type="xml">
+            <pivot string="Top Values Matrix" sample="1">
+                <field name="inventory_id" type="row"/>
+                <field name="field_id" type="row"/>
+                <field name="occurrence_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_inventoryhub_field" model="ir.actions.act_window">
+        <field name="name">Field Analytics</field>
+        <field name="res_model">inventoryhub.field</field>
+        <field name="view_mode">list,graph,pivot,form</field>
+        <field name="search_view_id" ref="view_inventoryhub_field_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No field analytics synced yet
+            </p>
+            <p>
+                Import a registry using the <strong>Import Inventory</strong> menu to inspect typed field metrics.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_inventoryhub_top_value" model="ir.actions.act_window">
+        <field name="name">Top Values</field>
+        <field name="res_model">inventoryhub.top.value</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No categorical rankings yet
+            </p>
+            <p>
+                Top frequent values from string, dropdown, and link fields appear here automatically after sync.
+            </p>
+        </field>
+    </record>
+</odoo>

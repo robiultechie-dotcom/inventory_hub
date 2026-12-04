@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_inventoryhub_inventory_user,inventoryhub.inventory.user,model_inventoryhub_inventory,base.group_user,1,0,0,0
+access_inventoryhub_inventory_admin,inventoryhub.inventory.admin,model_inventoryhub_inventory,base.group_system,1,0,0,1
+access_inventoryhub_field_user,inventoryhub.field.user,model_inventoryhub_field,base.group_user,1,0,0,0
+access_inventoryhub_field_admin,inventoryhub.field.admin,model_inventoryhub_field,base.group_system,1,0,0,1
+access_inventoryhub_top_value_user,inventoryhub.top.value.user,model_inventoryhub_top_value,base.group_user,1,0,0,0
+access_inventoryhub_top_value_admin,inventoryhub.top.value.admin,model_inventoryhub_top_value,base.group_system,1,0,0,1
+access_inventoryhub_import_wizard_user,inventoryhub.import.wizard.user,model_inventoryhub_import_wizard,base.group_user,1,1,1,1
