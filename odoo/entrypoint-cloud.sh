@@ -4,11 +4,73 @@ set -eu
 HTTP_PORT="${PORT:-8069}"
 DB_HOST="${PGHOST:-${DB_HOST:-db}}"
 DB_PORT="${PGPORT:-${DB_PORT:-5432}}"
-DB_USER="${PGUSER:-${DB_USER:-odoo}}"
+ADMIN_DB_USER="${PGUSER:-${DB_USER:-odoo}}"
 DB_PASSWORD="${PGPASSWORD:-${DB_PASSWORD:-odoo}}"
 MASTER_PASSWORD="${ODOO_MASTER_PASSWORD:-invhub_odoo_master_2026}"
 DATA_DIR="${ODOO_DATA_DIR:-/var/lib/odoo}"
 CONF_FILE="/etc/odoo/odoo-cloud.conf"
+
+ODOO_DB_USER="$ADMIN_DB_USER"
+
+if [ "$ADMIN_DB_USER" = "postgres" ]; then
+    ODOO_DB_USER="odoo"
+    echo "[inventoryhub] Switching away from restricted 'postgres' user to '${ODOO_DB_USER}'..."
+    DB_HOST="$DB_HOST" \
+    DB_PORT="$DB_PORT" \
+    ADMIN_DB_USER="$ADMIN_DB_USER" \
+    DB_PASSWORD="$DB_PASSWORD" \
+    ODOO_DB_USER="$ODOO_DB_USER" \
+    python3 - <<'PYEOF'
+import os
+import sys
+import time
+import psycopg2
+from psycopg2 import sql
+
+host = os.environ["DB_HOST"]
+port = int(os.environ["DB_PORT"])
+admin_user = os.environ["ADMIN_DB_USER"]
+password = os.environ["DB_PASSWORD"]
+app_user = os.environ["ODOO_DB_USER"]
+
+for attempt in range(1, 16):
+    try:
+        conn = psycopg2.connect(
+            host=host,
+            port=port,
+            user=admin_user,
+            password=password,
+            dbname="postgres",
+            connect_timeout=5,
+        )
+        conn.autocommit = True
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (app_user,))
+            if cur.fetchone():
+                cur.execute(
+                    sql.SQL("ALTER ROLE {} WITH LOGIN CREATEDB PASSWORD %s").format(
+                        sql.Identifier(app_user)
+                    ),
+                    (password,),
+                )
+            else:
+                cur.execute(
+                    sql.SQL("CREATE ROLE {} WITH LOGIN CREATEDB PASSWORD %s").format(
+                        sql.Identifier(app_user)
+                    ),
+                    (password,),
+                )
+        conn.close()
+        print(f"[inventoryhub] Ready: PostgreSQL role '{app_user}' configured.", flush=True)
+        sys.exit(0)
+    except Exception as exc:
+        print(f"[inventoryhub] Waiting for PostgreSQL ({attempt}/15): {exc}", file=sys.stderr, flush=True)
+        time.sleep(2)
+
+print("[inventoryhub] Failed to configure PostgreSQL role.", file=sys.stderr, flush=True)
+sys.exit(1)
+PYEOF
+fi
 
 mkdir -p "$DATA_DIR" /etc/odoo
 if [ "$(id -u)" = "0" ]; then
@@ -23,7 +85,7 @@ data_dir = ${DATA_DIR}
 admin_passwd = ${MASTER_PASSWORD}
 db_host = ${DB_HOST}
 db_port = ${DB_PORT}
-db_user = ${DB_USER}
+db_user = ${ODOO_DB_USER}
 db_password = ${DB_PASSWORD}
 http_interface = 0.0.0.0
 http_port = ${HTTP_PORT}
@@ -38,7 +100,9 @@ limit_time_real = 240
 log_level = info
 EOF
 
-echo "[inventoryhub] Starting Odoo 18 on 0.0.0.0:${HTTP_PORT} (db=${DB_HOST}:${DB_PORT}, uid=$(id -u))"
+echo "[inventoryhub] Starting Odoo 18 on 0.0.0.0:${HTTP_PORT} (db=${DB_HOST}:${DB_PORT}, user=${ODOO_DB_USER})"
+
+unset PGUSER PGPASSWORD PGHOST PGPORT PGDATABASE DATABASE_URL
 
 if [ "$(id -u)" = "0" ]; then
     chown odoo:odoo "$CONF_FILE"
