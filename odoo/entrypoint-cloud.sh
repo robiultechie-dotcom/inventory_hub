@@ -6,9 +6,20 @@ DB_HOST="${PGHOST:-${DB_HOST:-db}}"
 DB_PORT="${PGPORT:-${DB_PORT:-5432}}"
 ADMIN_DB_USER="${PGUSER:-${DB_USER:-odoo}}"
 DB_PASSWORD="${PGPASSWORD:-${DB_PASSWORD:-odoo}}"
-MASTER_PASSWORD="${ODOO_MASTER_PASSWORD:-invhub_odoo_master_2026}"
 DATA_DIR="${ODOO_DATA_DIR:-/var/lib/odoo}"
 CONF_FILE="/etc/odoo/odoo-cloud.conf"
+
+# Security defaults: lock DB manager and pin to the single production database.
+# Can be temporarily overridden via Railway Variables (ODOO_LIST_DB=True) if needed.
+LIST_DB="${ODOO_LIST_DB:-False}"
+DB_FILTER="${ODOO_DBFILTER:-^inventoryhub_erp$}"
+
+if [ -n "${ODOO_MASTER_PASSWORD:-}" ]; then
+    MASTER_PASSWORD="$ODOO_MASTER_PASSWORD"
+else
+    MASTER_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+    echo "[inventoryhub] Notice: ODOO_MASTER_PASSWORD not set; using ephemeral runtime password."
+fi
 
 ODOO_DB_USER="$ADMIN_DB_USER"
 
@@ -87,10 +98,11 @@ db_host = ${DB_HOST}
 db_port = ${DB_PORT}
 db_user = ${ODOO_DB_USER}
 db_password = ${DB_PASSWORD}
+dbfilter = ${DB_FILTER}
 http_interface = 0.0.0.0
 http_port = ${HTTP_PORT}
 proxy_mode = True
-list_db = True
+list_db = ${LIST_DB}
 without_demo = all
 workers = 0
 limit_memory_soft = 1073741824
@@ -100,9 +112,9 @@ limit_time_real = 240
 log_level = info
 EOF
 
-echo "[inventoryhub] Starting Odoo 18 on 0.0.0.0:${HTTP_PORT} (db=${DB_HOST}:${DB_PORT}, user=${ODOO_DB_USER})"
+echo "[inventoryhub] Starting Odoo 18 on 0.0.0.0:${HTTP_PORT} (db=${DB_HOST}:${DB_PORT}, user=${ODOO_DB_USER}, list_db=${LIST_DB}, dbfilter=${DB_FILTER})"
 
-unset PGUSER PGPASSWORD PGHOST PGPORT PGDATABASE DATABASE_URL
+unset PGUSER PGPASSWORD PGHOST PGPORT PGDATABASE DATABASE_URL ODOO_MASTER_PASSWORD
 
 if [ "$(id -u)" = "0" ]; then
     chown odoo:odoo "$CONF_FILE"
