@@ -128,9 +128,12 @@ class InventoriesController < ApplicationController
 
   def grant_access
     identifier = params[:user_identifier].to_s.strip
-    user = User.find_by("LOWER(email) = LOWER(:q) OR LOWER(name) = LOWER(:q)", q: identifier)
+    user, ambiguous = find_user_for_access(identifier)
 
-    if user.nil?
+    if ambiguous
+      redirect_to inventory_path(@inventory, tab: "access"),
+                  alert: t("flashes.multiple_users_found", default: "Multiple users share this name. Please enter the user's email address.")
+    elsif user.nil?
       redirect_to inventory_path(@inventory, tab: "access"), alert: t("flashes.user_not_found")
     elsif user.id == @inventory.creator_id
       redirect_to inventory_path(@inventory, tab: "access"), alert: t("flashes.owner_already_has_access")
@@ -182,6 +185,18 @@ class InventoriesController < ApplicationController
   end
 
   private
+
+  def find_user_for_access(identifier)
+    return [ nil, false ] if identifier.blank?
+
+    user = User.find_by("LOWER(email) = LOWER(:q)", q: identifier)
+    return [ user, false ] if user
+
+    matching_users = User.where("LOWER(name) = LOWER(:q)", q: identifier).limit(2).to_a
+    return [ nil, true ] if matching_users.size > 1
+
+    [ matching_users.first, false ]
+  end
 
   def filter_items(scope, query)
     return scope if query.blank?
@@ -296,9 +311,7 @@ class InventoriesController < ApplicationController
           message:         t("inventory.conflict_msg")
         }, status: :conflict
       end
-      format.html do
-        redirect_to inventory_path(@inventory, tab: params[:tab] || "settings"), alert: t("inventory.conflict_msg")
-      end
+      format.html { redirect_to inventory_path(@inventory, tab: params[:tab] || "settings"), alert: t("inventory.conflict_msg") }
     end
   end
 end
