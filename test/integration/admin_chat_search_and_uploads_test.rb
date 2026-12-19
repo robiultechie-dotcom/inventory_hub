@@ -102,7 +102,10 @@ class AdminChatSearchAndUploadsTest < ActionDispatch::IntegrationTest
   end
 
   test "returns search suggestions with permission-aware item URLs and tag filtering" do
-    item = @inventory.items.create!(created_by: @member, custom_string1_val: "SpectrometerX")
+    model_field = @inventory.custom_fields.create!(field_type: "string", name: "Model", position: 1)
+    item = @inventory.items.build(created_by: @member)
+    item.assign_dynamic_field_values(model_field.id.to_s => "SpectrometerX")
+    item.save!
 
     get search_path, params: { tag: "optics" }
     assert_response :success

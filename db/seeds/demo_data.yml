@@ -38,39 +38,60 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "PART-", format: "" }
       - { type: "sequence", value: "", format: "D7" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Model"
-      custom_string1_desc: "Component part number and description"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "Voltage (V)"
-      custom_int1_desc: "Nominal operating voltage"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Current (A)"
-      custom_int2_desc: "Maximum continuous current in Amps"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Datasheet Link"
-      custom_link1_desc: "Official PDF datasheet URL"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Model", field_type: "string", description: "Component part number and description", show_in_table: true, position: 1, min_length: 2, max_length: 120, legacy_slot_key: "string1" }
-      - { name: "Voltage (V)", field_type: "int", description: "Nominal operating voltage (0–100V)", show_in_table: true, position: 2, min_value: 0, max_value: 100, legacy_slot_key: "int1" }
-      - { name: "Current (A)", field_type: "int", description: "Maximum continuous current in Amps", show_in_table: true, position: 3, min_value: 0, max_value: 50, legacy_slot_key: "int2" }
-      - { name: "Datasheet Link", field_type: "link", description: "Official PDF datasheet URL", show_in_table: true, position: 4, legacy_slot_key: "link1" }
+      - { name: "Model", field_type: "string", description: "Component part number and description", show_in_table: true, position: 1, min_length: 2, max_length: 120 }
+      - { name: "Voltage (V)", field_type: "int", description: "Nominal operating voltage (0–100V)", show_in_table: true, position: 2, min_value: 0, max_value: 100 }
+      - { name: "Current (A)", field_type: "int", description: "Maximum continuous current in Amps", show_in_table: true, position: 3, min_value: 0, max_value: 50 }
+      - { name: "Datasheet Link", field_type: "link", description: "Official PDF datasheet URL", show_in_table: true, position: 4 }
     items:
-      - { custom_id: "PART-0000001", string1: "STM32F407VGT6 ARM MCU", int1: 3.3, int2: 0.25, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: elena, days_ago: 8 }
-      - { custom_id: "PART-0000002", string1: "ESP32-S3-WROOM-1 Wi-Fi/BLE", int1: 3.3, int2: 0.50, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: alex, days_ago: 6 }
-      - { custom_id: "PART-0000003", string1: "LM2596 Step-Down Converter", int1: 40.0, int2: 3.00, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: marcus, days_ago: 5 }
-      - { custom_id: "PART-0000004", string1: "nRF24L01+ 2.4GHz RF Transceiver", int1: 3.6, int2: 0.15, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: sophia, days_ago: 3 }
-      - { custom_id: "PART-0000005", string1: "ATmega328P-PU Microcontroller", int1: 5.0, int2: 0.20, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: elena, days_ago: 2 }
-      - { custom_id: "PART-0000006", string1: "ADS1115 16-Bit ADC Module", int1: 5.5, int2: 0.10, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: alex, hours_ago: 9 }
+      - custom_id: "PART-0000001"
+        creator: elena
+        days_ago: 8
+        values:
+          Model: "STM32F407VGT6 ARM MCU"
+          Voltage (V): 3.3
+          Current (A): 0.25
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "PART-0000002"
+        creator: alex
+        days_ago: 6
+        values:
+          Model: "ESP32-S3-WROOM-1 Wi-Fi/BLE"
+          Voltage (V): 3.3
+          Current (A): 0.50
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "PART-0000003"
+        creator: marcus
+        days_ago: 5
+        values:
+          Model: "LM2596 Step-Down Converter"
+          Voltage (V): 40.0
+          Current (A): 3.00
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "PART-0000004"
+        creator: sophia
+        days_ago: 3
+        values:
+          Model: "nRF24L01+ 2.4GHz RF Transceiver"
+          Voltage (V): 3.6
+          Current (A): 0.15
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "PART-0000005"
+        creator: elena
+        days_ago: 2
+        values:
+          Model: "ATmega328P-PU Microcontroller"
+          Voltage (V): 5.0
+          Current (A): 0.20
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "PART-0000006"
+        creator: alex
+        hours_ago: 9
+        values:
+          Model: "ADS1115 16-Bit ADC Module"
+          Voltage (V): 5.5
+          Current (A): 0.10
+          Datasheet Link: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
 
   - title: "Company Owned Computers & Workstations"
     creator: alex
@@ -83,39 +104,58 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "COMP-2026-", format: "" }
       - { type: "sequence", value: "", format: "D4" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Hardware Model"
-      custom_string1_desc: "Laptop or workstation model"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "RAM (GB)"
-      custom_int1_desc: "Installed memory capacity"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Storage (GB)"
-      custom_int2_desc: "NVMe SSD storage capacity"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Asset Spec URL"
-      custom_link1_desc: "Manufacturer specification page"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Hardware Model", field_type: "string", description: "Laptop or workstation model", show_in_table: true, position: 1, min_length: 2, max_length: 120, legacy_slot_key: "string1" }
+      - { name: "Hardware Model", field_type: "string", description: "Laptop or workstation model", show_in_table: true, position: 1, min_length: 2, max_length: 120 }
       - { name: "Device Type", field_type: "select", description: "Hardware form factor", show_in_table: true, position: 2, select_options: "Laptop\nWorkstation\nDesktop" }
-      - { name: "RAM (GB)", field_type: "int", description: "Installed memory capacity (4–1024 GB)", show_in_table: true, position: 3, min_value: 4, max_value: 1024, legacy_slot_key: "int1" }
-      - { name: "Storage (GB)", field_type: "int", description: "NVMe SSD storage capacity", show_in_table: true, position: 4, min_value: 128, max_value: 32000, legacy_slot_key: "int2" }
-      - { name: "Asset Spec URL", field_type: "link", description: "Manufacturer specification page", show_in_table: true, position: 5, legacy_slot_key: "link1" }
+      - { name: "RAM (GB)", field_type: "int", description: "Installed memory capacity (4–1024 GB)", show_in_table: true, position: 3, min_value: 4, max_value: 1024 }
+      - { name: "Storage (GB)", field_type: "int", description: "NVMe SSD storage capacity", show_in_table: true, position: 4, min_value: 128, max_value: 32000 }
+      - { name: "Asset Spec URL", field_type: "link", description: "Manufacturer specification page", show_in_table: true, position: 5 }
     items:
-      - { custom_id: "COMP-2026-0001", string1: "MacBook Pro 16 M3 Max", int1: 64, int2: 2000, link1: "https://www.apple.com/macbook-pro/", extra: { "Device Type": "Laptop" }, creator: alex, days_ago: 9 }
-      - { custom_id: "COMP-2026-0002", string1: "ThinkPad X1 Carbon Gen 12", int1: 32, int2: 1000, link1: "https://www.lenovo.com/thinkpad/", extra: { "Device Type": "Laptop" }, creator: elena, days_ago: 7 }
-      - { custom_id: "COMP-2026-0003", string1: "HP EliteBook 845 G10 Ryzen PRO", int1: 32, int2: 1000, link1: "https://www.hp.com/elitebook/", extra: { "Device Type": "Laptop" }, creator: marcus, days_ago: 5 }
-      - { custom_id: "COMP-2026-0004", string1: "Dell Precision 7960 GPU Tower", int1: 128, int2: 4000, link1: "https://www.dell.com/precision/", extra: { "Device Type": "Workstation" }, creator: sophia, days_ago: 4 }
-      - { custom_id: "COMP-2026-0005", string1: "Mac Studio M2 Ultra", int1: 128, int2: 2000, link1: "https://www.apple.com/mac-studio/", extra: { "Device Type": "Desktop" }, creator: alex, days_ago: 2 }
+      - custom_id: "COMP-2026-0001"
+        creator: alex
+        days_ago: 9
+        values:
+          Hardware Model: "MacBook Pro 16 M3 Max"
+          Device Type: "Laptop"
+          RAM (GB): 64
+          Storage (GB): 2000
+          Asset Spec URL: "https://www.apple.com/macbook-pro/"
+      - custom_id: "COMP-2026-0002"
+        creator: elena
+        days_ago: 7
+        values:
+          Hardware Model: "ThinkPad X1 Carbon Gen 12"
+          Device Type: "Laptop"
+          RAM (GB): 32
+          Storage (GB): 1000
+          Asset Spec URL: "https://www.lenovo.com/thinkpad/"
+      - custom_id: "COMP-2026-0003"
+        creator: marcus
+        days_ago: 5
+        values:
+          Hardware Model: "HP EliteBook 845 G10 Ryzen PRO"
+          Device Type: "Laptop"
+          RAM (GB): 32
+          Storage (GB): 1000
+          Asset Spec URL: "https://www.hp.com/elitebook/"
+      - custom_id: "COMP-2026-0004"
+        creator: sophia
+        days_ago: 4
+        values:
+          Hardware Model: "Dell Precision 7960 GPU Tower"
+          Device Type: "Workstation"
+          RAM (GB): 128
+          Storage (GB): 4000
+          Asset Spec URL: "https://www.dell.com/precision/"
+      - custom_id: "COMP-2026-0005"
+        creator: alex
+        days_ago: 2
+        values:
+          Hardware Model: "Mac Studio M2 Ultra"
+          Device Type: "Desktop"
+          RAM (GB): 128
+          Storage (GB): 2000
+          Asset Spec URL: "https://www.apple.com/mac-studio/"
 
   - title: "Global Compliance & HR Contracts"
     creator: sophia
@@ -128,37 +168,44 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "HR-DOC-", format: "" }
       - { type: "sequence", value: "", format: "D3" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Document Title"
-      custom_string1_desc: "Official contract or audit name"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "Retention (Yrs)"
-      custom_int1_desc: "Legal archive period in years"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Revision"
-      custom_int2_desc: "Approved revision number"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Signed PDF"
-      custom_link1_desc: "Verified document URL"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Document Title", field_type: "string", description: "Official contract or audit name", show_in_table: true, position: 1, legacy_slot_key: "string1" }
-      - { name: "Retention (Yrs)", field_type: "int", description: "Legal archive period in years", show_in_table: true, position: 2, min_value: 1, max_value: 50, legacy_slot_key: "int1" }
-      - { name: "Revision", field_type: "int", description: "Approved revision number", show_in_table: true, position: 3, min_value: 1, legacy_slot_key: "int2" }
-      - { name: "Signed PDF", field_type: "link", description: "Verified document URL", show_in_table: true, position: 4, legacy_slot_key: "link1" }
+      - { name: "Document Title", field_type: "string", description: "Official contract or audit name", show_in_table: true, position: 1 }
+      - { name: "Retention (Yrs)", field_type: "int", description: "Legal archive period in years", show_in_table: true, position: 2, min_value: 1, max_value: 50 }
+      - { name: "Revision", field_type: "int", description: "Approved revision number", show_in_table: true, position: 3, min_value: 1 }
+      - { name: "Signed PDF", field_type: "link", description: "Verified document URL", show_in_table: true, position: 4 }
     items:
-      - { custom_id: "HR-DOC-001", string1: "ISO 27001 Annual Security Audit", int1: 7, int2: 3, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: sophia, days_ago: 10 }
-      - { custom_id: "HR-DOC-002", string1: "SOC 2 Type II Compliance Report", int1: 5, int2: 2, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: alex, days_ago: 8 }
-      - { custom_id: "HR-DOC-003", string1: "Master Cloud Vendor SLA Agreement", int1: 5, int2: 4, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: marcus, days_ago: 6 }
-      - { custom_id: "HR-DOC-004", string1: "Global Mutual NDA Template (GDPR)", int1: 10, int2: 5, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: elena, days_ago: 3 }
+      - custom_id: "HR-DOC-001"
+        creator: sophia
+        days_ago: 10
+        values:
+          Document Title: "ISO 27001 Annual Security Audit"
+          Retention (Yrs): 7
+          Revision: 3
+          Signed PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "HR-DOC-002"
+        creator: alex
+        days_ago: 8
+        values:
+          Document Title: "SOC 2 Type II Compliance Report"
+          Retention (Yrs): 5
+          Revision: 2
+          Signed PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "HR-DOC-003"
+        creator: marcus
+        days_ago: 6
+        values:
+          Document Title: "Master Cloud Vendor SLA Agreement"
+          Retention (Yrs): 5
+          Revision: 4
+          Signed PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "HR-DOC-004"
+        creator: elena
+        days_ago: 3
+        values:
+          Document Title: "Global Mutual NDA Template (GDPR)"
+          Retention (Yrs): 10
+          Revision: 5
+          Signed PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
 
   - title: "Corporate Engineering & Architecture Library"
     creator: marcus
@@ -171,37 +218,40 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "LIB-BK-", format: "" }
       - { type: "sequence", value: "", format: "D3" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Book & Author"
-      custom_string1_desc: "Title and primary author"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "Year"
-      custom_int1_desc: "Year of publication"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Copies"
-      custom_int2_desc: "Physical copies in shelf"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Reference URL"
-      custom_link1_desc: "Publisher catalog page"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Book & Author", field_type: "string", description: "Title and primary author", show_in_table: true, position: 1, legacy_slot_key: "string1" }
+      - { name: "Book & Author", field_type: "string", description: "Title and primary author", show_in_table: true, position: 1 }
       - { name: "Availability", field_type: "select", description: "Shelf circulation status", show_in_table: true, position: 2, select_options: "Available\nChecked Out\nReference Only" }
-      - { name: "Year", field_type: "int", description: "Year of publication", show_in_table: true, position: 3, min_value: 1950, max_value: 2030, legacy_slot_key: "int1" }
-      - { name: "Copies", field_type: "int", description: "Physical copies in shelf", show_in_table: true, position: 4, min_value: 0, max_value: 500, legacy_slot_key: "int2" }
-      - { name: "Reference URL", field_type: "link", description: "Publisher catalog page", show_in_table: true, position: 5, legacy_slot_key: "link1" }
+      - { name: "Year", field_type: "int", description: "Year of publication", show_in_table: true, position: 3, min_value: 1950, max_value: 2030 }
+      - { name: "Copies", field_type: "int", description: "Physical copies in shelf", show_in_table: true, position: 4, min_value: 0, max_value: 500 }
+      - { name: "Reference URL", field_type: "link", description: "Publisher catalog page", show_in_table: true, position: 5 }
     items:
-      - { custom_id: "LIB-BK-001", string1: "Designing Data-Intensive Applications — Martin Kleppmann", int1: 2017, int2: 4, link1: "https://dataintensive.net/", extra: { "Availability": "Available" }, creator: marcus, days_ago: 11 }
-      - { custom_id: "LIB-BK-002", string1: "Clean Architecture — Robert C. Martin", int1: 2017, int2: 3, link1: "https://www.oreilly.com/", extra: { "Availability": "Available" }, creator: elena, days_ago: 7 }
-      - { custom_id: "LIB-BK-003", string1: "Site Reliability Engineering — Betsy Beyer et al.", int1: 2016, int2: 2, link1: "https://sre.google/books/", extra: { "Availability": "Reference Only" }, creator: alex, days_ago: 4 }
+      - custom_id: "LIB-BK-001"
+        creator: marcus
+        days_ago: 11
+        values:
+          Book & Author: "Designing Data-Intensive Applications — Martin Kleppmann"
+          Availability: "Available"
+          Year: 2017
+          Copies: 4
+          Reference URL: "https://dataintensive.net/"
+      - custom_id: "LIB-BK-002"
+        creator: elena
+        days_ago: 7
+        values:
+          Book & Author: "Clean Architecture — Robert C. Martin"
+          Availability: "Available"
+          Year: 2017
+          Copies: 3
+          Reference URL: "https://www.oreilly.com/"
+      - custom_id: "LIB-BK-003"
+        creator: alex
+        days_ago: 4
+        values:
+          Book & Author: "Site Reliability Engineering — Betsy Beyer et al."
+          Availability: "Reference Only"
+          Year: 2016
+          Copies: 2
+          Reference URL: "https://sre.google/books/"
 
   - title: "Clinical Diagnostic Lab Instruments"
     creator: elena
@@ -214,35 +264,28 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "LAB-BIO-", format: "" }
       - { type: "sequence", value: "", format: "D3" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Instrument Model"
-      custom_string1_desc: "Diagnostic hardware name"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "Cal. Interval (Days)"
-      custom_int1_desc: "Calibration cycle in days"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Power (W)"
-      custom_int2_desc: "Rated power consumption"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Manual PDF"
-      custom_link1_desc: "Calibration and service manual"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Instrument Model", field_type: "string", description: "Diagnostic hardware name", show_in_table: true, position: 1, legacy_slot_key: "string1" }
-      - { name: "Cal. Interval (Days)", field_type: "int", description: "Calibration cycle in days", show_in_table: true, position: 2, min_value: 1, max_value: 730, legacy_slot_key: "int1" }
-      - { name: "Power (W)", field_type: "int", description: "Rated power consumption", show_in_table: true, position: 3, min_value: 0, max_value: 10000, legacy_slot_key: "int2" }
-      - { name: "Manual PDF", field_type: "link", description: "Calibration and service manual", show_in_table: true, position: 4, legacy_slot_key: "link1" }
+      - { name: "Instrument Model", field_type: "string", description: "Diagnostic hardware name", show_in_table: true, position: 1 }
+      - { name: "Cal. Interval (Days)", field_type: "int", description: "Calibration cycle in days", show_in_table: true, position: 2, min_value: 1, max_value: 730 }
+      - { name: "Power (W)", field_type: "int", description: "Rated power consumption", show_in_table: true, position: 3, min_value: 0, max_value: 10000 }
+      - { name: "Manual PDF", field_type: "link", description: "Calibration and service manual", show_in_table: true, position: 4 }
     items:
-      - { custom_id: "LAB-BIO-001", string1: "UV-Vis Spectrophotometer Lambda 365", int1: 90, int2: 180, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: elena, days_ago: 12 }
-      - { custom_id: "LAB-BIO-002", string1: "Automated PCR Thermal Cycler Pro", int1: 180, int2: 450, link1: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf", creator: sophia, days_ago: 6 }
+      - custom_id: "LAB-BIO-001"
+        creator: elena
+        days_ago: 12
+        values:
+          Instrument Model: "UV-Vis Spectrophotometer Lambda 365"
+          Cal. Interval (Days): 90
+          Power (W): 180
+          Manual PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      - custom_id: "LAB-BIO-002"
+        creator: sophia
+        days_ago: 6
+        values:
+          Instrument Model: "Automated PCR Thermal Cycler Pro"
+          Cal. Interval (Days): 180
+          Power (W): 450
+          Manual PDF: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
 
   - title: "Ergonomic Office Furniture & Studio Gear"
     creator: alex
@@ -255,31 +298,17 @@ inventories:
     custom_id_config:
       - { type: "fixed", value: "FURN-HQ-", format: "" }
       - { type: "sequence", value: "", format: "D3" }
-    fields:
-      custom_string1_state: true
-      custom_string1_name: "Asset Name"
-      custom_string1_desc: "Furniture brand and model"
-      custom_string1_show_in_table: true
-      custom_string1_position: 1
-      custom_int1_state: true
-      custom_int1_name: "Floor"
-      custom_int1_desc: "Building floor location"
-      custom_int1_show_in_table: true
-      custom_int1_position: 2
-      custom_int2_state: true
-      custom_int2_name: "Quantity"
-      custom_int2_desc: "Total deployed units"
-      custom_int2_show_in_table: true
-      custom_int2_position: 3
-      custom_link1_state: true
-      custom_link1_name: "Warranty Link"
-      custom_link1_desc: "Vendor warranty document"
-      custom_link1_show_in_table: true
-      custom_link1_position: 4
     dynamic_fields:
-      - { name: "Asset Name", field_type: "string", description: "Furniture brand and model", show_in_table: true, position: 1, legacy_slot_key: "string1" }
-      - { name: "Floor", field_type: "int", description: "Building floor location", show_in_table: true, position: 2, min_value: 1, max_value: 100, legacy_slot_key: "int1" }
-      - { name: "Quantity", field_type: "int", description: "Total deployed units", show_in_table: true, position: 3, min_value: 0, legacy_slot_key: "int2" }
-      - { name: "Warranty Link", field_type: "link", description: "Vendor warranty document", show_in_table: true, position: 4, legacy_slot_key: "link1" }
+      - { name: "Asset Name", field_type: "string", description: "Furniture brand and model", show_in_table: true, position: 1 }
+      - { name: "Floor", field_type: "int", description: "Building floor location", show_in_table: true, position: 2, min_value: 1, max_value: 100 }
+      - { name: "Quantity", field_type: "int", description: "Total deployed units", show_in_table: true, position: 3, min_value: 0 }
+      - { name: "Warranty Link", field_type: "link", description: "Vendor warranty document", show_in_table: true, position: 4 }
     items:
-      - { custom_id: "FURN-HQ-001", string1: "Herman Miller Aeron Ergonomic Chair (Size B)", int1: 4, int2: 24, link1: "https://www.hermanmiller.com/", creator: alex, days_ago: 14 }
+      - custom_id: "FURN-HQ-001"
+        creator: alex
+        days_ago: 14
+        values:
+          Asset Name: "Herman Miller Aeron Ergonomic Chair (Size B)"
+          Floor: 4
+          Quantity: 24
+          Warranty Link: "https://www.hermanmiller.com/"

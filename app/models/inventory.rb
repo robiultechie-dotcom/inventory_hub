@@ -7,14 +7,6 @@ class Inventory < ApplicationRecord
 
   API_TOKEN_PREFIX = "invhub_"
 
-  FIELD_TYPES = {
-    "string" => { label: "Single-Line Text", prefix: "custom_string", count: 3 },
-    "text"   => { label: "Multi-Line Text",  prefix: "custom_text",   count: 3 },
-    "int"    => { label: "Numeric",          prefix: "custom_int",    count: 3 },
-    "link"   => { label: "Document/Image",   prefix: "custom_link",   count: 3 },
-    "bool"   => { label: "True/False",       prefix: "custom_bool",   count: 3 }
-  }.freeze
-
   belongs_to :creator, class_name: "User", inverse_of: :owned_inventories
   belongs_to :category
 
@@ -40,7 +32,6 @@ class Inventory < ApplicationRecord
 
   before_create :set_default_custom_id_config
   after_save :persist_pending_tags
-  after_save :clear_removed_legacy_item_columns
 
   scope :latest_first, -> { includes(:category, :creator, :tags).order(created_at: :desc) }
   scope :top_popular, ->(limit_count = 5) { includes(:category, :creator).order(items_count: :desc, created_at: :desc).limit(limit_count) }
@@ -150,7 +141,6 @@ class Inventory < ApplicationRecord
     existing_by_id   = existing_records.index_by(&:id)
     kept_ids         = Set.new
     bool_caster      = ActiveModel::Type::Boolean.new
-    @cleared_legacy_slots = Set.new
 
     Array(entries).each_with_index do |raw, idx|
       data = raw.respond_to?(:to_h) ? raw.to_h.stringify_keys : {}
@@ -158,10 +148,7 @@ class Inventory < ApplicationRecord
       existing = field_id.match?(/\A\d+\z/) ? existing_by_id[field_id.to_i] : nil
 
       if bool_caster.cast(data["_destroy"])
-        if existing
-          @cleared_legacy_slots.add(existing.legacy_slot_key) if existing.legacy_slot_key.present?
-          existing.mark_for_destruction
-        end
+        existing&.mark_for_destruction
         next
       end
 
@@ -169,11 +156,6 @@ class Inventory < ApplicationRecord
       next unless CustomField::FIELD_TYPES.key?(ftype)
 
       record = existing || custom_fields.build
-      if existing && existing.field_type != ftype && existing.legacy_slot_key.present?
-        @cleared_legacy_slots.add(existing.legacy_slot_key)
-        record.legacy_slot_key = nil
-      end
-
       raw_name = data["name"].to_s.strip
       fallback_name = "#{CustomField::FIELD_TYPES[ftype]} ##{idx + 1}"
 
@@ -197,68 +179,9 @@ class Inventory < ApplicationRecord
     existing_records.each do |record|
       next if kept_ids.include?(record.id)
 
-      @cleared_legacy_slots.add(record.legacy_slot_key) if record.legacy_slot_key.present?
       record.mark_for_destruction
     end
 
-    mirror_dynamic_fields_to_legacy_columns!
-    updated_at_will_change! if persisted?
-  end
-
-  def all_custom_field_slots
-    slots = []
-    FIELD_TYPES.each do |type_key, meta|
-      (1..meta[:count]).each do |idx|
-        prefix = "#{meta[:prefix]}#{idx}"
-        slots << {
-          key:           "#{type_key}#{idx}",
-          type:          type_key,
-          type_label:    meta[:label],
-          index:         idx,
-          prefix:        prefix,
-          value_column:  "#{prefix}_val",
-          state:         public_send("#{prefix}_state") == true,
-          name:          public_send("#{prefix}_name").to_s,
-          description:   public_send("#{prefix}_desc").to_s,
-          show_in_table: public_send("#{prefix}_show_in_table") == true,
-          position:      public_send("#{prefix}_position").to_i
-        }
-      end
-    end
-    slots.sort_by { |s| [ s[:state] ? 0 : 1, s[:position], s[:index] ] }
-  end
-
-  def active_custom_fields
-    all_custom_field_slots.select { |slot| slot[:state] && slot[:name].present? }
-  end
-
-  def table_custom_fields
-    active_custom_fields.select { |slot| slot[:show_in_table] }
-  end
-
-  def apply_custom_fields_params!(fields_params)
-    return if fields_params.blank?
-
-    FIELD_TYPES.each do |type_key, meta|
-      (1..meta[:count]).each do |idx|
-        slot_key = "#{type_key}#{idx}"
-        data = fields_params[slot_key]
-        next unless data
-
-        prefix = "#{meta[:prefix]}#{idx}"
-        is_active  = ActiveModel::Type::Boolean.new.cast(data[:state])
-        raw_name   = data[:name].to_s.strip
-        final_name = is_active && raw_name.blank? ? "#{meta[:label]} ##{idx}" : raw_name
-
-        public_send("#{prefix}_state=", is_active)
-        public_send("#{prefix}_name=", final_name)
-        public_send("#{prefix}_desc=", data[:desc].to_s.strip)
-        public_send("#{prefix}_show_in_table=", ActiveModel::Type::Boolean.new.cast(data[:show_in_table]))
-        public_send("#{prefix}_position=", data[:position].to_i)
-      end
-    end
-
-    sync_legacy_slots_to_custom_fields!
     updated_at_will_change! if persisted?
   end
 
@@ -345,76 +268,6 @@ class Inventory < ApplicationRecord
     BigDecimal(str)
   rescue ArgumentError
     str
-  end
-
-  def sync_legacy_slots_to_custom_fields!
-    existing_by_slot = custom_fields.to_a.select { |cf| cf.legacy_slot_key.present? }.index_by(&:legacy_slot_key)
-    @cleared_legacy_slots = Set.new
-
-    FIELD_TYPES.each do |type_key, meta|
-      (1..meta[:count]).each do |idx|
-        slot_key = "#{type_key}#{idx}"
-        prefix   = "#{meta[:prefix]}#{idx}"
-        active   = public_send("#{prefix}_state") == true
-        cf       = existing_by_slot[slot_key]
-
-        if active
-          cf ||= custom_fields.build(legacy_slot_key: slot_key)
-          cf.assign_attributes(
-            field_type:    type_key,
-            name:          public_send("#{prefix}_name").to_s.strip.presence || "#{meta[:label]} ##{idx}",
-            description:   public_send("#{prefix}_desc").to_s.strip,
-            show_in_table: public_send("#{prefix}_show_in_table") == true,
-            position:      public_send("#{prefix}_position").to_i
-          )
-        elsif cf
-          @cleared_legacy_slots.add(cf.legacy_slot_key) if cf.legacy_slot_key.present?
-          cf.mark_for_destruction
-        end
-      end
-    end
-  end
-
-  def mirror_dynamic_fields_to_legacy_columns!
-    FIELD_TYPES.each do |type_key, meta|
-      (1..meta[:count]).each do |idx|
-        prefix = "#{meta[:prefix]}#{idx}"
-        public_send("#{prefix}_state=", false)
-      end
-    end
-
-    counters = Hash.new(0)
-    ordered_custom_fields.each do |cf|
-      meta = FIELD_TYPES[cf.field_type]
-      next unless meta
-
-      counters[cf.field_type] += 1
-      idx = counters[cf.field_type]
-      next if idx > meta[:count]
-
-      prefix = "#{meta[:prefix]}#{idx}"
-      public_send("#{prefix}_state=", true)
-      public_send("#{prefix}_name=", cf.name)
-      public_send("#{prefix}_desc=", cf.description)
-      public_send("#{prefix}_show_in_table=", cf.show_in_table?)
-      public_send("#{prefix}_position=", cf.position)
-    end
-  end
-
-  def clear_removed_legacy_item_columns
-    return unless defined?(@cleared_legacy_slots) && @cleared_legacy_slots.present?
-
-    slots = @cleared_legacy_slots.to_a
-    @cleared_legacy_slots = nil
-
-    updates = slots.each_with_object({}) do |slot_key, hash|
-      col = Item::LEGACY_VALUE_COLUMNS[slot_key]
-      next unless col
-
-      hash[col] = slot_key.start_with?("bool") ? false : nil
-    end
-
-    items.update_all(updates) if updates.any?
   end
 
   def persist_pending_tags

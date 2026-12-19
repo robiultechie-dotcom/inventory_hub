@@ -88,19 +88,25 @@ class InventoryAndItemTest < ActiveSupport::TestCase
   end
 
   test "prevents lost updates on item via optimistic locking" do
+    bench_field = @inventory.custom_fields.create!(field_type: "string", name: "Bench", position: 1)
     item = @inventory.items.create!(created_by: @owner)
     first_copy = Item.find(item.id)
     second_copy = Item.find(item.id)
 
-    first_copy.update!(custom_string1_val: "Bench A")
+    first_copy.assign_dynamic_field_values(bench_field.id.to_s => "Bench A")
+    first_copy.save!
 
+    second_copy.assign_dynamic_field_values(bench_field.id.to_s => "Bench B")
     assert_raises(ActiveRecord::StaleObjectError) do
-      second_copy.update!(custom_string1_val: "Bench B")
+      second_copy.save!
     end
   end
 
   test "PostgreSQL full_text_search finds matching inventories and items" do
-    item = @inventory.items.create!(created_by: @owner, custom_string1_val: "Tektronix")
+    brand_field = @inventory.custom_fields.create!(field_type: "string", name: "Manufacturer", position: 1)
+    item = @inventory.items.build(created_by: @owner)
+    item.assign_dynamic_field_values(brand_field.id.to_s => "Tektronix")
+    item.save!
 
     assert_includes Inventory.full_text_search("Oscilloscope"), @inventory
     assert_not_includes Inventory.full_text_search("NonExistentKeywordXYZ"), @inventory

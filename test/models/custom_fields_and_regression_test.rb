@@ -98,15 +98,17 @@ class CustomFieldsAndRegressionTest < ActiveSupport::TestCase
     assert empty_select.errors[:select_options].any?
   end
 
-  test "deleting a legacy-backed field and adding a new field never leaks phantom values or ghost search hits" do
+  test "deleting a custom field and adding a new field never leaks phantom values or ghost search hits" do
     old_field = @inventory.custom_fields.create!(
       field_type: "string",
       name: "Model",
-      legacy_slot_key: "string1",
       position: 1
     )
 
-    item = @inventory.items.create!(created_by: @owner, custom_string1_val: "PhantomMacBook99")
+    item = @inventory.items.build(created_by: @owner)
+    item.assign_dynamic_field_values(old_field.id.to_s => "PhantomMacBook99")
+    item.save!
+
     assert_equal "PhantomMacBook99", item.reload.value_for(old_field)
     assert_includes Item.full_text_search("PhantomMacBook99"), item
 
@@ -118,10 +120,9 @@ class CustomFieldsAndRegressionTest < ActiveSupport::TestCase
 
     new_field = @inventory.reload.ordered_custom_fields.first
     assert_equal "Serial Number", new_field.name
-    assert_nil new_field.legacy_slot_key
 
     item.reload
-    assert_nil item.custom_string1_val
+    assert_empty item.item_field_values
     assert_nil item.value_for(new_field)
     assert_not_includes Item.full_text_search("PhantomMacBook99"), item
   end

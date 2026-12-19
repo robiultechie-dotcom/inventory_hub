@@ -119,14 +119,7 @@ class ItemsController < ApplicationController
   end
 
   def item_params
-    params.require(:item).permit(
-      :custom_id, :lock_version,
-      :custom_string1_val, :custom_string2_val, :custom_string3_val,
-      :custom_text1_val,   :custom_text2_val,   :custom_text3_val,
-      :custom_int1_val,    :custom_int2_val,    :custom_int3_val,
-      :custom_link1_val,   :custom_link2_val,   :custom_link3_val,
-      :custom_bool1_val,   :custom_bool2_val,   :custom_bool3_val
-    )
+    params.require(:item).permit(:custom_id, :lock_version)
   end
 
   def permitted_dynamic_field_values
